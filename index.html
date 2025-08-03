@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>U-Cloud: Upload & View</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; text-align: center; }
+    .upload-box { border: 2px dashed #888; padding: 3rem; border-radius: 10px; cursor: pointer; }
+    #fileList { margin-top: 2rem; text-align: left; max-width: 600px; margin-inline: auto; }
+    .file-item { padding: 0.5rem; border-bottom: 1px solid #eee; }
+    .hash { font-size: 0.8rem; color: green; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h2>☁️ U-Cloud Test</h2>
+  <label class="upload-box" for="fileInput">Click or drop file here to upload & test</label>
+  <input type="file" id="fileInput" multiple style="display: none;" />
+  <div id="fileList"></div>
+
+  <script>
+    const input = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+
+    input.addEventListener('change', handleFiles);
+
+    document.querySelector('.upload-box').addEventListener('click', () => input.click());
+    document.querySelector('.upload-box').addEventListener('dragover', e => {
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+    });
+    document.querySelector('.upload-box').addEventListener('drop', e => {
+      e.preventDefault();
+      input.files = e.dataTransfer.files;
+      handleFiles();
+    });
+
+    async function handleFiles() {
+      fileList.innerHTML = '';
+      for (const file of input.files) {
+        const buffer = await file.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+        const el = document.createElement('div');
+        el.className = 'file-item';
+        el.innerHTML = `<strong>${file.name}</strong><br><span class="hash">SHA-256: ${hashHex}</span>`;
+        fileList.appendChild(el);
+      }
+    }
+  </script>
+</body>
+</html>
